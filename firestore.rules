@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function self(uid) { return signedIn() && request.auth.uid == uid; }
+    function staff() {
+      return signedIn() &&
+        request.auth.token.role in ['MOD','ADMIN','SUPER_ADMIN','OWNER'];
+    }
+
+    // Counters are server-only. All public IDs are allocated by Cloud Functions.
+    match /counters/{id} { allow read, write: if false; }
+
+    // Profile documents: public read is intentionally limited to the fields used
+    // by the UI; sensitive writes are server-only. If stronger privacy is wanted,
+    // split private email data into a separate collection.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if self(uid)
+        && request.resource.data.role == 'MEMBER'
+        && request.resource.data.exp == 100
+        && request.resource.data.linhThach == 100;
+      allow update: if self(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName','avatar','cover','bio','updatedAt']);
+      allow delete: if false;
+    }
+    match /usernames/{id} { allow read: if false; allow write: if false; }
+
+    match /questions/{id} {
+      allow read: if resource.data.status == 'OPEN' || staff();
+      allow write: if false;
+    }
+    match /answers/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /votes/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /thanks/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid;
+      allow read: if staff() || (signedIn() && resource.data.reporterId == request.auth.uid);
+      allow update, delete: if false;
+    }
+    match /inventory/{id} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+    match /chillItems/{id} {
+      allow read: if resource.data.enabled == true || staff();
+      allow write: if staff();
+    }
+    match /auditLogs/{id} {
+      allow read: if staff();
+      allow write: if false;
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /messages/{id} {
+      allow read: if signedIn() &&
+        (resource.data.senderId == request.auth.uid || resource.data.receiverId == request.auth.uid);
+      allow write: if false;
+    }
+  }
+}

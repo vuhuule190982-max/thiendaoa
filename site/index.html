@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Thiên Đạo Hỏi Đáp</title>
+<script src="./firebase/bridge.js"></script>
+<style>
+:root{
+  --bg:#f4f7fb;--panel:#fff;--text:#172033;--muted:#718096;--line:#e6ebf2;
+  --primary:#3867ff;--primary2:#6c5ce7;--gold:#f5a623;--danger:#ef476f;
+  --success:#10b981;--cyan:#06b6d4;--shadow:0 10px 30px rgba(30,50,90,.08);
+}
+*{box-sizing:border-box}html,body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 24px;position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;white-space:nowrap}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3867ff,#8b5cf6);color:white;display:grid;place-items:center;box-shadow:0 8px 20px #3867ff40}
+.search{flex:1;max-width:640px;margin:auto;position:relative}.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:13px;padding:0 16px 0 42px;background:#f7f9fc;outline:none}.search span{position:absolute;left:15px;top:10px;color:#8a95a7}
+.top-actions{display:flex;gap:8px;align-items:center}.icon-btn{width:40px;height:40px;border-radius:12px;background:#f4f6fa;color:#475569;position:relative}.badge{position:absolute;right:-2px;top:-2px;background:#ef476f;color:#fff;border-radius:20px;font-size:10px;padding:2px 6px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#111827,#4f46e5);color:#fff;display:grid;place-items:center;font-weight:800}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr) 300px;gap:18px;max-width:1480px;margin:auto;padding:18px}
+.sidebar,.rightbar{position:sticky;top:84px;height:calc(100vh - 100px);overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.nav-card{padding:10px}.nav-title{font-size:11px;color:#9aa4b2;text-transform:uppercase;font-weight:800;padding:12px 12px 7px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;color:#536174;font-size:14px;margin:2px 0}.nav-item:hover,.nav-item.active{background:#edf2ff;color:var(--primary);font-weight:700}
+.subject{display:flex;align-items:center;gap:9px}.subject i{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:#f1f5f9;font-style:normal}
+main{min-width:0}.hero{padding:22px;background:linear-gradient(135deg,#eef3ff,#f8f5ff);border:1px solid #dfe6ff;border-radius:19px;display:flex;justify-content:space-between;gap:15px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-120px;background:#6c5ce720}.hero h1{margin:0 0 7px;font-size:27px}.hero p{margin:0;color:var(--muted);font-size:14px}.btn{padding:10px 15px;border-radius:11px;background:#eef2f7;color:#42516a;font-weight:700}.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 8px 18px #3867ff30}.btn.danger{background:#fff0f3;color:#d92d55}.btn.success{background:#eafaf4;color:#07885e}.btn.gold{background:#fff7df;color:#a66b00}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.filter{background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:10px;color:#596579;font-size:13px}.filter.active{background:#edf2ff;color:var(--primary);border-color:#cfd9ff}
+.question{padding:17px;margin-bottom:12px;transition:.2s}.question:hover{transform:translateY(-1px);box-shadow:0 14px 35px rgba(30,50,90,.11)}.q-top{display:flex;gap:12px}.q-user{display:flex;gap:9px;align-items:center;font-size:13px}.mini-avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#e0e7ff,#c4b5fd);display:grid;place-items:center;font-weight:800;color:#4338ca;cursor:pointer}.q-meta{color:var(--muted);font-size:12px}.q-title{font-size:17px;font-weight:800;margin:10px 0 7px}.q-title:hover{color:var(--primary)}.q-desc{color:#64748b;font-size:13px;line-height:1.55}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tag{font-size:11px;background:#f1f5f9;color:#64748b;border-radius:7px;padding:5px 8px}.tag.blue{background:#eef2ff;color:#4f46e5}.q-bottom{display:flex;gap:17px;margin-top:13px;padding-top:11px;border-top:1px solid #f0f2f6;color:#758196;font-size:12px}.verified{color:#059669;font-weight:700}.right-section{padding:15px;margin-bottom:14px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-head h3{margin:0;font-size:15px}.rank{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f2f6}.rank:last-child{border:0}.rank-num{width:22px;font-weight:900;color:#94a3b8}.rank .mini-avatar{width:31px;height:31px;border-radius:9px}.rank-info{flex:1}.rank-name{font-size:13px;font-weight:750}.rank-exp{font-size:11px;color:#8a95a7}.quest{padding:10px;background:#f8fafc;border-radius:10px;margin-bottom:8px;font-size:12px}.progress{height:6px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:7px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#3867ff,#8b5cf6);border-radius:20px}.realm{padding:13px;border-radius:13px;background:linear-gradient(135deg,#111827,#312e81);color:white;position:relative;overflow:hidden}.realm small{color:#c7d2fe}.realm strong{display:block;font-size:18px;margin:4px 0}.realm .progress{background:#ffffff20}.realm .progress i{background:linear-gradient(90deg,#facc15,#fb923c)}
+.footer{padding:25px;color:#8994a7;font-size:12px;text-align:center}
+.hide{display:none!important}
+
+/* Login */
+.login-screen{position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,#4f46e520,transparent 30%),linear-gradient(135deg,#0b1020,#17133b 55%,#0b1020);display:grid;place-items:center;z-index:100}
+.login-box{width:min(430px,92vw);background:#fff;border-radius:24px;padding:30px;box-shadow:0 30px 80px #0008}.login-logo{text-align:center}.login-logo .logo-mark{margin:auto;width:56px;height:56px;font-size:25px}.login-box h2{text-align:center;margin:14px 0 5px}.login-box p{text-align:center;color:var(--muted);font-size:13px}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:#526078}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;outline:none;background:#fafbfc}.login-btn{width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#3867ff,#7c3aed);color:white;font-weight:800;margin-top:7px}.login-hint{margin-top:14px;padding:10px;background:#f5f7fb;border-radius:10px;font-size:11px;color:#718096}.error{color:#dc3458;text-align:center;font-size:12px;margin-top:10px}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:#0b122080;display:grid;place-items:center;z-index:90;padding:20px}.modal-box{background:#fff;width:min(1100px,96vw);max-height:90vh;overflow:auto;border-radius:20px;box-shadow:0 30px 90px #0005}.modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-body{padding:20px}.close{width:34px;height:34px;border-radius:10px;background:#f1f5f9}
+.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{padding:15px;border:1px solid var(--line);border-radius:15px;background:#fff}.stat .n{font-size:22px;font-weight:900}.stat .l{font-size:11px;color:#8994a7}.admin-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:12px}.admin-table th,.admin-table td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}.admin-table th{color:#7b8798;font-size:11px;text-transform:uppercase}
+.toast{position:fixed;right:22px;bottom:22px;background:#111827;color:white;padding:12px 15px;border-radius:12px;box-shadow:0 15px 40px #0004;z-index:200;animation:toast .25s ease}.toast.ok{background:#047857}.toast.bad{background:#be123c}@keyframes toast{from{transform:translateY(15px);opacity:0}to{transform:none;opacity:1}}
+.theme-dark{--bg:#0b1020;--panel:#111827;--text:#e5e7eb;--muted:#9ca3af;--line:#263044;--shadow:0 10px 30px #0003}.theme-dark .topbar,.theme-dark .search input,.theme-dark .filter,.theme-dark .stat,.theme-dark .modal-box,.theme-dark .login-box{background:#111827;color:#e5e7eb}.theme-dark .card{background:#111827}.theme-dark .nav-item{color:#aeb8c8}.theme-dark .nav-item.active{background:#1d2948}.theme-dark .search input,.theme-dark .field input,.theme-dark .field textarea,.theme-dark .field select{background:#0b1220;color:#e5e7eb}.theme-dark .q-desc,.theme-dark .q-bottom{color:#9ca3af}.theme-dark .tag,.theme-dark .filter{background:#182235;border-color:#2a354b;color:#aab5c7}.theme-dark .hero{background:linear-gradient(135deg,#17203a,#221c43);border-color:#2c3854}.theme-dark .quest{background:#182235}
+
+@media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.rightbar{display:none}}
+@media(max-width:760px){.topbar{padding:0 12px}.search{display:none}.layout{display:block;padding:10px}.sidebar{position:static;height:auto;margin-bottom:10px}.sidebar .nav-card{display:flex;overflow:auto;gap:3px}.sidebar .nav-title{display:none}.nav-item{white-space:nowrap}.hero{display:block}.hero .btn{margin-top:15px}}
+
+/* Page Modal */
+.page-modal{position:fixed;inset:0;background:#0b122080;z-index:80;display:grid;place-items:center;padding:20px}.page-box{background:var(--panel);color:var(--text);width:min(1150px,96vw);max-height:90vh;overflow:auto;border-radius:22px;box-shadow:0 30px 90px #0006}.page-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.page-body{padding:22px}
+
+/* Chill Box */
+.chill-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.chill-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}.chill-card.owned{border-color:#10b98166}.owned-label{float:right;font-size:9px;background:#ecfdf5;color:#047857;padding:4px 6px;border-radius:6px;font-weight:800}.chill-icon{font-size:40px;text-align:center;margin:5px 0 10px}.chill-card h3{margin:0;text-align:center;font-size:15px}.price{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:11px}.price span{padding:5px 7px;border-radius:7px;background:#f1f5f9;color:#64748b}.chill-tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px}.chill-tabs button{white-space:nowrap;padding:9px 12px;border-radius:10px;background:#f1f5f9;color:#64748b}.chill-tabs button.active{background:#e9edff;color:#4059b8;font-weight:800}
+
+.floating-ask{position:fixed;right:38px;bottom:38px;z-index:30;display:flex;align-items:center;gap:0}.floating-ask .label{background:#eab600;color:#fff;font-weight:800;padding:9px 16px;border-radius:6px 0 0 6px}.floating-ask .plus{width:58px;height:58px;border-radius:50%;border:5px solid #fff;background:#eab600;color:#fff;font-size:32px;box-shadow:0 4px 12px #0003;cursor:pointer}
+
+/* Answer */
+.answer-card{padding:14px;border:1px solid #d7e2e8;border-radius:10px;background:#fff;margin:12px 0}.answer-head{display:flex;gap:10px;align-items:center}.answer-avatar{width:38px;height:38px;border-radius:9px;background:#e7edf2;display:grid;place-items:center;font-weight:800;cursor:pointer}.answer-actions{display:flex;gap:9px;margin-top:12px;align-items:center}.answer-actions button{border:0;background:transparent;color:#64748b;cursor:pointer}.answer-actions button:hover{color:#1685ad}
+
+/* Search suggestions */
+.search-suggestions .suggestion-item:hover {
+  background: var(--bg);
+}
+.search-suggestions .suggestion-item:last-child {
+  border-bottom: none;
+}
+
+/* Upload preview */
+.upload-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.upload-preview img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.upload-preview .remove-image {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.upload-preview .image-wrapper {
+  position: relative;
+}
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  border-top-color: var(--primary);
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.pagination button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.pagination button.active {
+  background: var(--primary);
+  color: white;
+}
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Ask layout */
+.ask-layout {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 18px;
+}
+.ask-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+.ask-side {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  height: max-content;
+}
+.ask-side li {
+  margin: 9px 0;
+  font-size: 12px;
+  color: #687386;
+}
+.reward-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.reward-btn:hover {
+  transform: scale(1.05);
+}
+.reward-btn.active {
+  border: 2px solid var(--primary);
+  background: #eef2ff;
+  color: var(--primary);
+}
+.ask-tag {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  background: var(--panel);
+  transition: all 0.2s;
+}
+.ask-tag:hover {
+  background: var(--bg);
+}
+.ask-tag.selected {
+  background: #eef2ff;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.notice {
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+.notice.success-box {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.notice.warn {
+  background: #fff7df;
+  color: #946200;
+  border: 1px solid #f5d98a;
+}
+.answer-limit {
+  padding: 12px;
+  background: #fff7df;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #946200;
+}
+.action-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 800px) {
+  .ask-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+.admin-table select{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:6px;font-size:11px}
+@media(max-width:900px){.admin-table{min-width:780px}.admin-table-wrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><div class="logo-mark">☯</div><h2>Thiên Đạo Hỏi Đáp</h2><p>Nền tảng hỏi đáp học tập</p></div>
+    <div class="field"><label>TÀI KHOẢN</label><input id="loginUser" placeholder="Tên đăng nhập hoặc email"></div>
+    <div class="field"><label>MẬT KHẨU</label><input id="loginPass" type="password"></div>
+    <button class="login-btn" onclick="login()">Đăng nhập</button>
+    <div id="loginError" class="error"></div>
+    <div class="login-hint"><b>Đăng nhập</b><br>Hoặc đăng ký tài khoản mới</div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn" onclick="showRegister()" style="background:transparent;color:#3867ff">Đăng ký</button>
+    </div>
+  </div>
+</div>
+
+<!-- Register Screen -->
+<div id="registerScreen" class="login-screen hide">
+  <div class="login-box">
+    <div class="login-logo"><div class="logo-mark">☯</div><h2>Đăng ký</h2><p>Tham gia cộng đồng Thiên Đạo</p></div>
+    <div class="field"><label>TÊN ĐĂNG NHẬP</label><input id="regUsername" placeholder="Chọn tên đăng nhập"></div>
+    <div class="field"><label>TÊN HIỂN THỊ</label><input id="regDisplayName" placeholder="Tên hiển thị"></div>
+    <div class="field"><label>EMAIL</label><input id="regEmail" placeholder="Email của bạn"></div>
+    <div class="field"><label>MẬT KHẨU</label><input id="regPass" type="password" placeholder="Mật khẩu"></div>
+    <button class="login-btn" onclick="register()">Đăng ký</button>
+    <div id="registerError" class="error"></div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn" onclick="showLogin()" style="background:transparent;color:#3867ff">← Quay lại đăng nhập</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="appHeader" class="topbar hide">
+  <div class="logo"><div class="logo-mark">☯</div><span>Thiên Đạo Hỏi Đáp</span></div>
+  <div class="search"><span>⌕</span><input id="globalSearch" placeholder="Tìm câu hỏi, người dùng..."></div>
+  <div class="top-actions">
+    <button class="icon-btn" onclick="openPage('notifications')">🔔<span class="badge" id="notifBadge">0</span></button>
+    <button class="icon-btn" onclick="openPage('messages')">💬</button>
+    <button class="icon-btn" onclick="toggleDark()">◐</button>
+    <div class="avatar" onclick="openAdmin()" id="userAvatar">A</div>
+  </div>
+</div>
+
+<div class="layout hide" id="app">
+  <aside class="sidebar">
+    <div class="card nav-card">
+      <div class="nav-title">Khám phá</div>
+      <div class="nav-item active" onclick="showHome(this)">🏠 Trang chủ</div>
+      <div class="nav-item" onclick="openPage('questions')">❓ Câu hỏi</div>
+      <div class="nav-item" onclick="openPage('categories')">📚 Danh mục</div>
+      <div class="nav-item" onclick="openPage('ranking')">🏆 Bảng xếp hạng</div>
+      <div class="nav-item" onclick="openPage('badges')">🎖 Huy hiệu</div>
+      <div class="nav-item" onclick="viewVerifiedAnswers()">✅ Câu trả lời xác thực</div>
+      <div class="nav-item" onclick="openPage('chillbox')">🧊 Chill Box</div>
+      <div class="nav-title">Môn học</div>
+      <div class="nav-item subject"><i>📐</i>Toán học</div>
+      <div class="nav-item subject"><i>⚛</i>Vật lý</div>
+      <div class="nav-item subject"><i>🧪</i>Hóa học</div>
+      <div class="nav-item subject"><i>🧬</i>Sinh học</div>
+      <div class="nav-item subject"><i>📖</i>Ngữ văn</div>
+      <div class="nav-item subject"><i>🇬🇧</i>Tiếng Anh</div>
+      <div class="nav-item subject"><i>💻</i>Tin học</div>
+      <div class="nav-item subject"><i>🌍</i>Địa lý</div>
+      <div class="nav-title">Cá nhân</div>
+      <div class="nav-item" onclick="openPage('profile')">👤 Hồ sơ</div>
+      <div class="nav-item" onclick="openPage('bookmarks')">🔖 Bookmark</div>
+      <div class="nav-item" onclick="openPage('quests')">🎯 Nhiệm vụ</div>
+      <div class="nav-item" onclick="openAdmin()">⚙ Quản trị</div>
+      <div class="nav-item" onclick="logout()">🚪 Đăng xuất</div>
+    </div>
+  </aside>
+
+  <main id="home">
+    <section class="hero">
+      <div><h1 id="welcomeMsg">Chào mừng trở lại 👑</h1><p>Con đường tu tiên tri thức bắt đầu từ một câu hỏi.</p></div>
+      <button class="btn primary" onclick="askQuestion()">＋ Đặt câu hỏi</button>
+    </section>
+
+    <div class="filters">
+      <button class="filter active" onclick="filterQuestions('all',this)">Tất cả</button>
+      <button class="filter" onclick="filterQuestions('hot',this)">🔥 Hot</button>
+      <button class="filter" onclick="filterQuestions('new',this)">✨ Mới nhất</button>
+      <button class="filter" onclick="filterQuestions('unanswered',this)">💬 Chưa trả lời</button>
+    </div>
+
+    <div id="questions"></div>
+    <div class="footer">Thiên Đạo Hỏi Đáp • Made with ❤️</div>
+  </main>
+
+  <aside class="rightbar">
+    <div class="card right-section">
+      <div class="section-head"><h3>🏆 Bảng xếp hạng</h3></div>
+      <div id="rankList">
+        <div class="rank"><span class="rank-num">1</span><div class="mini-avatar">👑</div><div class="rank-info"><div class="rank-name">Admin</div><div class="rank-exp">100 EXP</div></div></div>
+      </div>
+    </div>
+
+    <div class="card right-section">
+      <div class="section-head"><h3>🎯 Nhiệm vụ hôm nay</h3></div>
+      <div class="quest">Đăng 1 câu hỏi <b style="float:right">+5 EXP</b><div class="progress"><i style="width:0%"></i></div></div>
+      <div class="quest">Trả lời 3 câu hỏi <b style="float:right">+15 EXP</b><div class="progress"><i style="width:0%"></i></div></div>
+    </div>
+
+    <div class="realm">
+      <small>CẢNH GIỚI HIỆN TẠI</small>
+      <strong id="userRealm">👑 Phàm Nhân</strong>
+      <div style="font-size:12px;color:#cbd5e1" id="userExp">100 EXP</div>
+      <div class="progress"><i id="realmProgress" style="width:0%"></i></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ===== QUESTION MODAL - CẬP NHẬT ===== -->
+<div id="questionModal" class="modal hide">
+  <div class="modal-box" style="max-width:900px">
+    <div class="modal-head">
+      <b>＋ Đặt câu hỏi</b>
+      <button class="close" onclick="closeQuestion()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- THÔNG BÁO -->
+      <div class="notice success-box" style="margin-bottom:16px;padding:14px;border-radius:12px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">
+        ⚡ <b>Đặt câu hỏi có trừ EXP</b> • Chọn 10 / 20 / 30 / 40 / 50 / 60 EXP<br>
+        <span style="font-size:13px">Số EXP đã chọn là quỹ thưởng của câu hỏi và được trừ ngay khi đăng.</span>
+      </div>
+
+      <div class="ask-layout">
+        <div class="ask-box">
+          <div class="field">
+            <label>📝 TIÊU ĐỀ CÂU HỎI</label>
+            <input id="newTitle" placeholder="Ví dụ: Làm bài này như thế nào?">
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="field">
+              <label>📚 MÔN HỌC</label>
+              <select id="newSubject">
+                <option value="Toán học">📐 Toán học</option>
+                <option value="Vật lý">⚛ Vật lý</option>
+                <option value="Hóa học">🧪 Hóa học</option>
+                <option value="Sinh học">🧬 Sinh học</option>
+                <option value="Ngữ văn">📖 Ngữ văn</option>
+                <option value="Tiếng Anh">🇬🇧 Tiếng Anh</option>
+                <option value="Tin học">💻 Tin học</option>
+                <option value="Địa lý">🌍 Địa lý</option>
+                <option value="Lịch sử">📜 Lịch sử</option>
+                <option value="GDCD">⚖️ GDCD</option>
+                <option value="Công nghệ">🔧 Công nghệ</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>🎓 LỚP</label>
+              <select id="newGrade">
+                <option value="Lớp 1">Lớp 1</option>
+                <option value="Lớp 2">Lớp 2</option>
+                <option value="Lớp 3">Lớp 3</option>
+                <option value="Lớp 4">Lớp 4</option>
+                <option value="Lớp 5">Lớp 5</option>
+                <option value="Lớp 6">Lớp 6</option>
+                <option value="Lớp 7">Lớp 7</option>
+                <option value="Lớp 8">Lớp 8</option>
+                <option value="Lớp 9">Lớp 9</option>
+                <option value="Lớp 10" selected>Lớp 10</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>📄 NỘI DUNG</label>
+            <textarea id="newDesc" rows="7" placeholder="Mô tả đầy đủ đề bài, dữ kiện hoặc điều bạn đang thắc mắc..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>🏷️ THẺ CHỦ ĐỀ</label>
+            <div class="ask-tag-row" style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="ask-tag" onclick="this.classList.toggle('selected')">#bàitập</span>
+              <span class="ask-tag" onclick="this.classList.toggle('selected')">#giảibài</span>
+              <span class="ask-tag" onclick="this.classList.toggle('selected')">#cầntrợgiúp</span>
+              <span class="ask-tag" onclick="this.classList.toggle('selected')">#ônthi</span>
+              <span class="ask-tag" onclick="this.classList.toggle('selected')">#họcsinhgiỏi</span>
+              <span class="ask-tag" onclick="this.classList.toggle('selected')">#kiểmtra</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>⚡ EXP THƯỞNG CHO CÂU TRẢ LỜI HAY NHẤT</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+              <button class="reward-btn" data-value="10" onclick="selectReward(10,this)">10 EXP</button>
+              <button class="reward-btn" data-value="20" onclick="selectReward(20,this)">20 EXP</button>
+              <button class="reward-btn active" data-value="30" onclick="selectReward(30,this)">30 EXP</button>
+              <button class="reward-btn" data-value="40" onclick="selectReward(40,this)">40 EXP</button>
+              <button class="reward-btn" data-value="50" onclick="selectReward(50,this)">50 EXP</button>
+              <button class="reward-btn" data-value="60" onclick="selectReward(60,this)" style="border-color:var(--gold);background:#fff7df;color:#a66b00">60 EXP 🔥</button>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted)">
+              💡 Mỗi người trả lời nhận <b>50% EXP</b> ngay khi trả lời. Câu trả lời hay nhất nhận <b>50% EXP còn lại</b>.
+            </div>
+            <input type="hidden" id="newReward" value="30">
+          </div>
+
+          <div class="action-row" style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn" onclick="toast('Đã lưu bản nháp','ok')">💾 Lưu nháp</button>
+            <button class="btn primary" onclick="createQuestion()" style="flex:1">🚀 Đăng câu hỏi</button>
+          </div>
+        </div>
+
+        <div class="ask-side">
+          <b>📌 Lưu ý</b>
+          <ul style="list-style:none;padding:0;font-size:13px;line-height:2">
+            <li>✅ <b>Không trừ EXP</b> khi đặt câu</li>
+            <li>✅ <b>Không trừ Linh Thạch</b></li>
+            <li>✅ EXP của bạn <b>giữ nguyên</b></li>
+            <li>📚 Chọn đúng môn để được trợ giúp tốt</li>
+            <li>🎓 Chọn đúng lớp để phù hợp trình độ</li>
+            <li>⚡ EXP thưởng thu hút người trả lời</li>
+            <li>💬 Mỗi câu tối đa <b>2 người trả lời</b></li>
+            <li>🏆 Người hỏi có thể chọn <b>1 câu hay nhất</b></li>
+            <li>✅ Admin có thể <b>xác thực</b> câu trả lời</li>
+          </ul>
+          <div class="answer-limit" style="padding:12px;background:#fff7df;border-radius:10px;font-size:13px">
+            💬 Giới hạn: <b>2/2 câu trả lời</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Page Modal -->
+<div id="pageModal" class="page-modal hide">
+  <div class="page-box">
+    <div class="page-head"><div id="pageTitle"><b>Trang</b></div><button class="close" onclick="closePage()">✕</button></div>
+    <div id="pageBody" class="page-body"></div>
+  </div>
+</div>
+
+<!-- Floating Ask Button -->
+<div class="floating-ask"><span class="label">Đặt câu hỏi</span><button class="plus" onclick="askQuestion()">＋</button></div>
+
+<script>
+const API_URL = '/api';
+let currentUser = null;
+let accessToken = null;
+let questionsData = [];
+let selectedReward = 30;
+window.__TDH_setQuestions = function(list){ questionsData = Array.isArray(list) ? list : []; };
+window.__TDH_setUser = function(u){
+  currentUser = u;
+  accessToken = u ? 'firebase-auth' : null;
+  if(u){
+    try{ localStorage.removeItem('accessToken'); localStorage.removeItem('user'); }catch{}
+  }
+};
+
+
+// ============ AUTH ============
+function showRegister() {
+  document.getElementById('loginScreen').classList.add('hide');
+  document.getElementById('registerScreen').classList.remove('hide');
+}
+
+function showLogin() {
+  document.getElementById('registerScreen').classList.add('hide');
+  document.getElementById('loginScreen').classList.remove('hide');
+}
+
+async function register() {
+  const username = document.getElementById('regUsername').value.trim();
+  const displayName = document.getElementById('regDisplayName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+
+  const errorEl = document.getElementById('registerError');
+
+  if (!username || !displayName || !email || !password) {
+    errorEl.textContent = 'Vui lòng điền đầy đủ thông tin';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, displayName, email, password })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      errorEl.textContent = '';
+      toast('Đăng ký thành công! Vui lòng đăng nhập.', 'ok');
+      showLogin();
+    } else {
+      errorEl.textContent = data.message || 'Đăng ký thất bại';
+    }
+  } catch (err) {
+    errorEl.textContent = 'Lỗi kết nối server';
+    console.error(err);
+  }
+}
+
+async function login() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errorEl = document.getElementById('loginError');
+
+  if (!username || !password) {
+    errorEl.textContent = 'Vui lòng nhập tài khoản và mật khẩu';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      errorEl.textContent = '';
+      currentUser = data.data.user;
+      accessToken = data.data.accessToken;
+      window.__TDH_setUser(currentUser);
+      
+      document.getElementById('loginScreen').classList.add('hide');
+      document.getElementById('appHeader').classList.remove('hide');
+      document.getElementById('app').classList.remove('hide');
+      
+      document.getElementById('welcomeMsg').textContent = `Chào mừng trở lại, ${currentUser.displayName} 👑`;
+      document.getElementById('userAvatar').textContent = currentUser.displayName.charAt(0);
+      updateUserUI();
+      loadQuestions();
+      loadRankings();
+      toast('Đăng nhập thành công!', 'ok');
+    } else {
+      errorEl.textContent = data.message || 'Đăng nhập thất bại';
+    }
+  } catch (err) {
+    errorEl.textContent = 'Lỗi kết nối server';
+    console.error(err);
+  }
+}
+
+function logout() {
+  if (window.TDH?.logout) window.TDH.logout();
+  window.__TDH_setUser(null);
+  document.getElementById('appHeader').classList.add('hide');
+  document.getElementById('app').classList.add('hide');
+  document.getElementById('loginScreen').classList.remove('hide');
+  toast('Đã đăng xuất');
+}
+
+// ============ AUTO LOGIN ============
+(function autoLogin() {
+  // Firebase Auth restores the session itself. Do not use localStorage as a database/session authority.
+  window.TDH_READY?.then(() => {
+    if (window.TDH?.auth?.currentUser) {
+      window.TDH.refreshProfile?.();
+    }
+  });
+})();
+
+// ============ USER UI ============
+function updateUserUI() {
+  if (!currentUser) return;
+  document.getElementById('userRealm').textContent = `👑 ${currentUser.canhGioi}`;
+  document.getElementById('userExp').textContent = `${currentUser.exp.toLocaleString()} EXP`;
+  const progress = Math.min((currentUser.exp % 1000) / 1000 * 100, 100);
+  document.getElementById('realmProgress').style.width = progress + '%';
+}
+
+// ============ QUESTIONS ============
+async function loadQuestions() {
+  try {
+    const res = await fetch(`${API_URL}/questions`);
+    const data = await res.json();
+    if (data.success) {
+      questionsData = data.data;
+      renderQuestions(questionsData);
+    }
+  } catch (err) {
+    console.error('Load questions error:', err);
+  }
+}
+
+function renderQuestions(list) {
+  const box = document.getElementById('questions');
+  if (!list || !list.length) {
+    box.innerHTML = '<div class="card question"><b>Chưa có câu hỏi nào.</b></div>';
+    return;
+  }
+  box.innerHTML = list.map(q => `
+    <article class="card question">
+      <div class="q-top">
+        <div class="mini-avatar" onclick="openUserProfile(${q.authorId})">${q.author?.avatar || '👤'}</div>
+        <div style="flex:1">
+          <div class="q-user"><b onclick="openUserProfile(${q.authorId})" style="cursor:pointer">${q.author?.displayName || 'Unknown'}</b><span class="q-meta">#${q.authorId}</span></div>
+          <div class="q-meta">${q.subject} • ${q.grade || 'Lớp 10'} • ${new Date(q.createdAt).toLocaleDateString()}</div>
+        </div>
+        <span class="tag">⚡ ${q.rewardExp || 10} EXP</span>
+      </div>
+      <div class="q-title" style="cursor:pointer" onclick="openQuestion(${q.id})">${q.title}</div>
+      <div class="q-desc">${q.content.substring(0, 150)}${q.content.length > 150 ? '...' : ''}</div>
+      <div class="tags">
+        ${q.tags?.map(t => `<span class="tag">#${t}</span>`).join('') || ''}
+        <span class="tag">📚 ${q.subject}</span>
+        <span class="tag">🎓 ${q.grade || 'Lớp 10'}</span>
+      </div>
+      <div class="q-bottom">
+        <span>👁 ${q.views || 0}</span>
+        <span>💬 ${q.answerCount}/2</span>
+        <span>👍 ${q.likes || 0}</span>
+        <span>⚡ ${q.rewardExp || 10} EXP</span>
+        <span onclick="openQuestion(${q.id})" style="cursor:pointer;color:var(--primary)">Xem →</span>
+      </div>
+    </article>
+  `).join('');
+}
+
+function filterQuestions(type, el) {
+  document.querySelectorAll('.filters .filter').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  
+  let list = [...questionsData];
+  if (type === 'hot') list = list.filter(q => q.likes > 10);
+  if (type === 'new') list = list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  if (type === 'unanswered') list = list.filter(q => q.answerCount === 0);
+  renderQuestions(list);
+}
+
+// ============ CHỌN EXP THƯỞNG ============
+function selectReward(value, btn) {
+  selectedReward = value;
+  document.getElementById('newReward').value = value;
+  
+  document.querySelectorAll('.reward-btn').forEach(b => {
+    b.className = 'reward-btn';
+    b.style.border = '2px solid var(--line)';
+    b.style.background = 'var(--panel)';
+    b.style.color = 'var(--text)';
+  });
+  
+  if (btn) {
+    btn.classList.add('active');
+    btn.style.border = '2px solid var(--primary)';
+    btn.style.background = '#eef2ff';
+    btn.style.color = 'var(--primary)';
+  }
+  
+  if (value === 60) {
+    btn.style.border = '2px solid var(--gold)';
+    btn.style.background = '#fff7df';
+    btn.style.color = '#a66b00';
+  }
+}
+
+// ============ ASK QUESTION ============
+function askQuestion() {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  document.getElementById('questionModal').classList.remove('hide');
+}
+
+function closeQuestion() {
+  document.getElementById('questionModal').classList.add('hide');
+}
+
+// ============ TẠO CÂU HỎI ============
+async function createQuestion() {
+  const title = document.getElementById('newTitle').value.trim();
+  const content = document.getElementById('newDesc').value.trim();
+  const subject = document.getElementById('newSubject').value;
+  const grade = document.getElementById('newGrade').value;
+  const rewardExp = parseInt(document.getElementById('newReward').value) || 30;
+
+  if (!title || !content) {
+    toast('Vui lòng nhập tiêu đề và nội dung', 'bad');
+    return;
+  }
+
+  const tagElements = document.querySelectorAll('.ask-tag.selected');
+  const tags = Array.from(tagElements).map(el => el.textContent.trim());
+
+  try {
+    const res = await fetch(`${API_URL}/questions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ 
+        title, 
+        content, 
+        subject, 
+        grade,
+        rewardExp,
+        tags
+      })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      toast(`✅ Đăng câu hỏi thành công! Đã trừ ${rewardExp} EXP. Người trả lời nhận 50%, hay nhất nhận 50% còn lại.`, 'ok');
+      window.TDH?.refreshProfile?.();
+      closeQuestion();
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newDesc').value = '';
+      document.querySelectorAll('.ask-tag').forEach(el => el.classList.remove('selected'));
+      selectReward(30, document.querySelector('.reward-btn[data-value="30"]'));
+      loadQuestions();
+    } else {
+      toast(data.message || 'Đăng câu hỏi thất bại', 'bad');
+    }
+  } catch (err) {
+    toast('Lỗi kết nối server', 'bad');
+    console.error(err);
+  }
+}
+
+// ============ OPEN QUESTION ============
+async function openQuestion(id) {
+  window.currentQuestionId = id;
+  try {
+    const res = await fetch(`${API_URL}/questions/${id}`);
+    const data = await res.json();
+    if (!data.success) {
+      toast('Không tìm thấy câu hỏi', 'bad');
+      return;
+    }
+    const q = data.data;
+    const answersRes = await fetch(`${API_URL}/questions/${id}/answers`);
+    const answersData = await answersRes.json();
+    const answers = answersData.success ? answersData.data : [];
+
+    document.getElementById('pageTitle').innerHTML = `<b>❓ Câu hỏi #${q.id}</b>`;
+    document.getElementById('pageBody').innerHTML = `
+      <div class="question-meta-bar">
+        <span>👤 <b onclick="openUserProfile(${q.authorId})" style="cursor:pointer">${q.author?.displayName || 'Unknown'}</b></span>
+        <span>📚 ${q.subject}</span>
+        <span>🎓 ${q.grade || 'Lớp 10'}</span>
+        <span>👁 ${q.views}</span>
+        <span>💬 ${q.answerCount}/2</span>
+        <span>⚡ Quỹ ${q.rewardExp || 10} EXP</span>
+        <span>💸 Phí đặt: ${q.questionCostExp || q.rewardExp || 10} EXP</span>
+      </div>
+      <div class="notice success-box" style="margin:12px 0;padding:12px;border-radius:12px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">⚡ Mỗi người trả lời nhận <b>${Math.floor((q.rewardExp||10)/2)} EXP</b>; 🏆 người được chọn hay nhất nhận thêm <b>${Math.ceil((q.rewardExp||10)/2)} EXP</b>.</div>
+      <h1 style="font-size:23px">${q.title}</h1>
+      <p style="font-size:15px;line-height:1.75">${q.content}</p>
+      <div class="tags">${q.tags?.map(t => `<span class="tag">#${t}</span>`).join('') || ''}</div>
+      
+      <h3 style="margin-top:24px">💬 Trả lời (${answers.length}/2)</h3>
+      ${answers.map(a => `
+        <div class="answer-card">
+          <div class="answer-head">
+            <div class="answer-avatar" onclick="openUserProfile(${a.authorId})">${a.author?.avatar || '👤'}</div>
+            <div style="flex:1">
+              <b onclick="openUserProfile(${a.authorId})" style="cursor:pointer">${a.author?.displayName || 'Unknown'}</b>
+              <span class="q-meta">#${a.authorId}</span>
+              ${a.isVerified ? '<span class="tag" style="color:#059669;background:#ecfdf5">✓ Xác thực</span>' : ''}
+              <div class="q-meta">${new Date(a.createdAt).toLocaleString()}</div>
+            </div>
+          </div>
+          <p style="font-size:14px;line-height:1.7">${a.content}</p>
+          <div class="answer-actions">
+            <span onclick="viewVotes(${a.id})" style="cursor:pointer;color:var(--primary)">👍 ${a.voteCount || 0} • Xem ai vote</span>
+            <span onclick="viewThanks(${a.id})" style="cursor:pointer;color:var(--primary)">❤️ ${a.thanksCount || 0} • Xem ai cảm ơn</span>
+            <span>⚡ +${a.rewardExpAwarded || 0} EXP</span>
+            ${a.isBest ? '<span class="tag" style="color:#a66b00;background:#fff7df">🏆 Hay nhất</span>' : ''}
+            ${a.isVerified ? '<span class="tag" style="color:#059669;background:#ecfdf5">✓ Xác thực</span>' : ''}
+            <button onclick="voteAnswer(${a.id})">👍 Vote</button>
+            <button onclick="thankAnswer(${a.id})">❤️ Cảm ơn</button>
+            ${currentUser && currentUser.id===q.authorId && !a.isBest ? `<button onclick="selectBestAnswer(${a.id})" class="btn gold">🏆 Chọn hay nhất</button>` : ''}
+            <span onclick="viewVotes(${a.id})" style="cursor:pointer;color:var(--primary)">Xem ai vote</span>
+            <span onclick="viewThanks(${a.id})" style="cursor:pointer;color:var(--primary)">Xem ai cảm ơn</span>
+          </div>
+        </div>
+      `).join('')}
+
+      ${answers.length < 2 && currentUser ? `
+        <div class="field"><label>VIẾT CÂU TRẢ LỜI</label>
+        <textarea id="answerText" rows="5" placeholder="Nhập lời giải của bạn..."></textarea></div>
+        <button class="btn primary" onclick="submitAnswer(${q.id})">💬 Trả lời</button>
+      ` : answers.length >= 2 ? `<div class="notice warn">🔒 Câu hỏi đã đủ 2 người trả lời.</div>` : ''}
+    `;
+    document.getElementById('pageModal').classList.remove('hide');
+  } catch (err) {
+    toast('Lỗi tải câu hỏi', 'bad');
+    console.error(err);
+  }
+}
+
+// ============ SUBMIT ANSWER ============
+async function submitAnswer(questionId) {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  const content = document.getElementById('answerText').value.trim();
+  if (!content) { toast('Vui lòng nhập nội dung trả lời', 'bad'); return; }
+
+  try {
+    const res = await fetch(`${API_URL}/questions/${questionId}/answers`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ content })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      toast('Đã gửi câu trả lời!', 'ok');
+      openQuestion(questionId);
+    } else {
+      toast(data.message || 'Gửi câu trả lời thất bại', 'bad');
+    }
+  } catch (err) {
+    toast('Lỗi kết nối server', 'bad');
+    console.error(err);
+  }
+}
+
+// ============ VOTE & THANK ============
+async function voteAnswer(answerId) {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  try {
+    const res = await fetch(`${API_URL}/answers/${answerId}/vote`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+    const data = await res.json();
+    if (data.success) {
+      toast('Đã vote!', 'ok');
+    } else {
+      toast(data.message || 'Vote thất bại', 'bad');
+    }
+  } catch (err) {
+    toast('Lỗi kết nối server', 'bad');
+  }
+}
+
+async function thankAnswer(answerId) {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  try {
+    const res = await fetch(`${API_URL}/answers/${answerId}/thank`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+    const data = await res.json();
+    if (data.success) {
+      toast('Đã cảm ơn! ❤️', 'ok');
+    } else {
+      toast(data.message || 'Cảm ơn thất bại', 'bad');
+    }
+  } catch (err) {
+    toast('Lỗi kết nối server', 'bad');
+  }
+}
+
+async function viewThanks(answerId) {
+  try {
+    const res = await fetch(`${API_URL}/answers/${answerId}/thanks`);
+    const data = await res.json();
+    if (!data.success || !data.data.length) {
+      toast('Chưa có ai cảm ơn câu trả lời này');
+      return;
+    }
+    const users = data.data;
+    document.getElementById('pageTitle').innerHTML = '<b>❤️ Người đã cảm ơn</b>';
+    document.getElementById('pageBody').innerHTML = users.map(u => `
+      <div class="list-row">
+        <div class="mini-avatar" onclick="openUserProfile(${u.id})">${u.avatar || '👤'}</div>
+        <div class="list-main">
+          <div class="list-title" onclick="openUserProfile(${u.id})" style="cursor:pointer">${u.displayName || u.username}</div>
+          <div class="list-sub">#${u.id} • ${u.role || 'MEMBER'}</div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('pageModal').classList.remove('hide');
+  } catch (err) {
+    toast('Lỗi tải danh sách', 'bad');
+  }
+}
+
+// ============ XEM AI VOTE ============
+async function viewVotes(answerId) {
+  try {
+    const res = await fetch(`${API_URL}/answers/${answerId}/votes`);
+    const data = await res.json();
+    if (!data.success || !data.data.length) { toast('Chưa có ai vote câu trả lời này'); return; }
+    const users = data.data;
+    document.getElementById('pageTitle').innerHTML = `<b>👍 Người đã vote (${users.length})</b>`;
+    document.getElementById('pageBody').innerHTML = users.map(u => `
+      <div class="list-row">
+        <div class="mini-avatar" onclick="openUserProfile(${u.id})">${u.avatar || '👤'}</div>
+        <div class="list-main">
+          <div class="list-title" onclick="openUserProfile(${u.id})" style="cursor:pointer">${u.displayName || u.username}</div>
+          <div class="list-sub">#${u.id} • ${u.role || 'MEMBER'} ${u.isVerified ? '• ✓ Xác thực' : ''}</div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('pageModal').classList.remove('hide');
+  } catch { toast('Lỗi tải danh sách vote', 'bad'); }
+}
+
+// ============ CHỌN CÂU TRẢ LỜI HAY NHẤT ============
+async function selectBestAnswer(answerId) {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  try {
+    const res = await fetch(`${API_URL}/answers/${answerId}/best`, {
+      method:'POST', headers:{'Authorization':`Bearer ${accessToken}`}
+    });
+    const data=await res.json();
+    if(data.success){ toast(`🏆 Đã chọn hay nhất! +${data.data.bonusExp} EXP`, 'ok'); openQuestion(window.currentQuestionId || 0); }
+    else toast(data.message||'Không thể chọn hay nhất','bad');
+  } catch { toast('Lỗi kết nối server','bad'); }
+}
+
+// ============ DANH SÁCH CÂU TRẢ LỜI XÁC THỰC ============
+async function viewVerifiedAnswers(subject='') {
+  try {
+    const url = subject ? `${API_URL}/answers/verified?subject=${encodeURIComponent(subject)}` : `${API_URL}/answers/verified`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if(!data.success) { toast('Không tải được danh sách xác thực','bad'); return; }
+    document.getElementById('pageTitle').innerHTML = `<b>✅ Câu trả lời xác thực ${subject ? '• '+subject : 'tất cả môn'}</b>`;
+    document.getElementById('pageBody').innerHTML = data.data.map(a => `
+      <div class="answer-card">
+        <div class="answer-head">
+          <div class="answer-avatar" onclick="openUserProfile(${a.author.id})">${a.author.avatar || '👤'}</div>
+          <div style="flex:1">
+            <b onclick="openUserProfile(${a.author.id})" style="cursor:pointer">${a.author.displayName || a.author.username}</b>
+            <span class="q-meta">#${a.author.id}</span>
+            <div class="q-meta">Câu hỏi #${a.question.id} • ${a.question.subject} • ${a.question.grade}</div>
+          </div>
+          <span class="tag" style="color:#059669;background:#ecfdf5">✓ Xác thực</span>
+        </div>
+        <h3 style="margin:10px 0;cursor:pointer" onclick="openQuestion(${a.question.id})">${a.question.title}</h3>
+        <p style="font-size:14px;line-height:1.7">${a.content}</p>
+        <div class="answer-actions">
+          <span>🏆 ${a.isBest ? 'Hay nhất' : 'Trả lời'}</span>
+          <span>👍 ${a.voteCount || 0}</span>
+          <span>❤️ ${a.thanksCount || 0}</span>
+          <span>🆔 Câu hỏi #${a.question.id}</span>
+        </div>
+      </div>
+    `).join('') || '<div class="notice warn">Chưa có câu trả lời được xác thực.</div>';
+    document.getElementById('pageModal').classList.remove('hide');
+  } catch { toast('Lỗi tải danh sách xác thực','bad'); }
+}
+
+// ============ USER PROFILE ============
+async function openUserProfile(userId) {
+  try {
+    const res = await fetch(`${API_URL}/users/${userId}`);
+    const data = await res.json();
+    if (!data.success) {
+      toast('Không tìm thấy người dùng', 'bad');
+      return;
+    }
+    const u = data.data;
+    document.getElementById('pageTitle').innerHTML = `<b>👤 TCN #${u.id}</b>`;
+    document.getElementById('pageBody').innerHTML = `
+      <div class="profile-ref-wrap">
+        <div class="profile-ref-head">
+          <div class="profile-ref-top">
+            <div class="profile-ref-avatar" style="font-size:45px">${u.avatar || '👤'}</div>
+            <div class="profile-ref-main">
+              <div class="profile-ref-name">${u.displayName || u.username}</div>
+              <div class="profile-ref-realm">🟢 ${u.canhGioi} • Tầng ${u.tang}</div>
+              <div class="profile-ref-meta">ID: #${u.id} • ${u.role || 'MEMBER'}</div>
+              ${u.isVerified ? '<span class="tag" style="color:#059669;background:#ecfdf5">✓ Đã xác thực</span>' : ''}
+              <div class="profile-ref-stats">
+                <div class="ref-stat"><b>⚡ ${u.exp.toLocaleString()}</b><span>EXP</span></div>
+                <div class="ref-stat"><b>💎 ${u.linhThach.toLocaleString()}</b><span>Linh Thạch</span></div>
+                <div class="ref-stat"><b>💬 ${u.totalAnswers}</b><span>Trả lời</span></div>
+                <div class="ref-stat" onclick="viewUserVerifiedAnswers(${u.id})" style="cursor:pointer"><b>✅ ${u.verifiedAnswers || 0}</b><span>Xác thực</span></div>
+                <div class="ref-stat"><b>❤️ ${u.thanksReceived}</b><span>Cảm ơn</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ref-section">
+          <h3>🧊 Chill Box</h3>
+          <div class="chill-strip">
+            ${Object.entries(u.chill || {}).map(([id, qty]) => `
+              <div class="chill-mini"><span class="num">${qty}</span><div class="pic">❄️</div><small>#${id}</small></div>
+            `).join('') || 'Chưa có Chill'}
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('pageModal').classList.remove('hide');
+  } catch (err) {
+    toast('Lỗi tải TCN', 'bad');
+  }
+}
+
+async function viewUserVerifiedAnswers(userId) {
+  try {
+    const res=await fetch(`${API_URL}/users/${userId}/verified-answers`); const data=await res.json();
+    if(!data.success){toast('Không tải được danh sách xác thực','bad');return;}
+    document.getElementById('pageTitle').innerHTML=`<b>✅ Câu trả lời xác thực của #${userId}</b>`;
+    document.getElementById('pageBody').innerHTML=data.data.map(a=>`<div class="answer-card">
+      <div class="answer-head"><div style="flex:1"><b>#${a.id}</b> • Câu hỏi #${a.question.id} • ${a.question.subject}</div><span class="tag" style="color:#059669;background:#ecfdf5">✓ Xác thực</span></div>
+      <h3 style="cursor:pointer" onclick="openQuestion(${a.question.id})">${a.question.title}</h3>
+      <p style="font-size:14px;line-height:1.7">${a.content}</p>
+    </div>`).join('') || '<div class="notice warn">Chưa có câu trả lời được xác thực.</div>';
+    document.getElementById('pageModal').classList.remove('hide');
+  }catch{toast('Lỗi tải danh sách xác thực','bad');}
+}
+
+// ============ RANKINGS ============
+async function loadRankings() {
+  try {
+    const res = await fetch(`${API_URL}/rankings`);
+    const data = await res.json();
+    if (data.success) {
+      const list = data.data.slice(0, 5);
+      document.getElementById('rankList').innerHTML = list.map((u, i) => `
+        <div class="rank">
+          <span class="rank-num">#${i + 1}</span>
+          <div class="mini-avatar" onclick="openUserProfile(${u.id})">${u.avatar || '👤'}</div>
+          <div class="rank-info">
+            <div class="rank-name" onclick="openUserProfile(${u.id})" style="cursor:pointer">${u.displayName || u.username}</div>
+            <div class="rank-exp">${u.exp.toLocaleString()} EXP</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (err) {
+    console.error('Load rankings error:', err);
+  }
+}
+
+// ============ CHILL BOX ============
+async function loadChillItems() {
+  try {
+    const res = await fetch(`${API_URL}/chill/items`);
+    const data = await res.json();
+    if (!data.success) return;
+    const items = data.data;
+    const userChills = currentUser?.chill || {};
+
+    const grid = document.getElementById('chillGrid');
+    if (!grid) return;
+
+    grid.innerHTML = items.map(item => {
+      const owned = userChills[item.id] || 0;
+      return `
+        <div class="chill-card ${owned > 0 ? 'owned' : ''}">
+          ${owned > 0 ? `<span class="owned-label">x${owned}</span>` : ''}
+          <div class="chill-icon">${item.icon}</div>
+          <h3>${item.name}</h3>
+          <div class="chill-desc">${item.description}</div>
+          <div class="price">
+            <span>⚡ ${item.expPrice.toLocaleString()} EXP</span>
+            <span>💎 ${item.stonePrice.toLocaleString()} LT</span>
+          </div>
+          <button class="btn primary" style="width:100%" onclick="buyChill(${item.id})">🛒 Mua</button>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    console.error('Load chill error:', err);
+  }
+}
+
+async function buyChill(itemId) {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  try {
+    const res = await fetch(`${API_URL}/chill/buy`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ itemId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      toast('Mua Chill thành công! 🧊', 'ok');
+      currentUser = data.data.user;
+      
+      updateUserUI();
+      loadChillItems();
+    } else {
+      toast(data.message || 'Mua thất bại', 'bad');
+    }
+  } catch (err) {
+    toast('Lỗi kết nối server', 'bad');
+  }
+}
+
+// ============ ADMIN ============
+function openAdmin() {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  if (!['ADMIN','SUPER_ADMIN','OWNER','MOD'].includes(currentUser.role)) {
+    toast('Bạn không có quyền truy cập Admin Panel', 'bad'); return;
+  }
+  document.getElementById('pageTitle').innerHTML = '<b>👑 Admin Center</b>';
+  document.getElementById('pageBody').innerHTML = `
+    <div class="admin-grid">
+      <div class="stat"><div class="l">NGƯỜI DÙNG</div><div class="n" id="admUserCount">-</div></div>
+      <div class="stat"><div class="l">VAI TRÒ</div><div class="n">${currentUser.role}</div></div>
+      <div class="stat"><div class="l">QUYỀN</div><div class="n">SERVER</div></div>
+    </div>
+    <div class="admin-toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
+      <input id="admSearch" class="field-input" placeholder="🔎 Tìm username / ID / tên..." oninput="filterAdminUsers()">
+      <button class="btn primary" onclick="loadAdminUsers()">🔄 Làm mới</button>
+      <button class="btn" onclick="loadAdminAudit()">📜 Audit log</button>
+    </div>
+    <div id="adminUserList"></div>
+    <div id="adminAuditList" style="margin-top:16px"></div>
+  `;
+  document.getElementById('pageModal').classList.remove('hide');
+  loadAdminUsers();
+}
+let adminUsersCache = [];
+async function loadAdminUsers() {
+  try {
+    const data = await window.TDH.call('adminListUsers',{});
+    if (!data.success) throw new Error(data.message || 'Không thể tải danh sách');
+    adminUsersCache = data.data || [];
+    document.getElementById('admUserCount').textContent = adminUsersCache.length;
+    filterAdminUsers();
+  } catch(e) { toast(e.message || 'Không thể tải danh sách','bad'); }
+}
+function filterAdminUsers(){
+  const list=document.getElementById('adminUserList'); if(!list)return;
+  const q=(document.getElementById('admSearch')?.value||'').toLowerCase();
+  const rows=adminUsersCache.filter(u=>`${u.username} ${u.displayName} ${u.publicId} ${u.role}`.toLowerCase().includes(q));
+  list.innerHTML=`<div class="admin-table-wrap"><table class="admin-table">
+    <tr><th>ID</th><th>User</th><th>Role</th><th>EXP</th><th>LT</th><th>Trạng thái</th><th>Thao tác</th></tr>
+    ${rows.map(u=>`<tr>
+      <td><b>${u.publicId||('#'+u.id)}</b></td>
+      <td><b>${u.displayName||u.username}</b><div class="q-meta">@${u.username}</div></td>
+      <td><select onchange="adminSetRole('${u.publicId}',this.value)" ${u.publicId===currentUser.publicId?'disabled':''}>
+        ${['MEMBER','MOD','ADMIN','SUPER_ADMIN','OWNER'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}
+      </select></td>
+      <td>${Number(u.exp||0).toLocaleString()}</td><td>${Number(u.linhThach||0).toLocaleString()}</td>
+      <td>${u.status==='BANNED'?'🚫 BANNED':'🟢 ACTIVE'}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn gold" onclick="adminAddExp('${u.publicId}')">⚡ EXP</button>
+        ${u.status==='BANNED'
+          ? `<button class="btn success" onclick="adminBan('${u.publicId}',false)">Mở khóa</button>`
+          : `<button class="btn danger" onclick="adminBan('${u.publicId}',true)">Ban</button>`}
+      </td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+async function adminSetRole(publicId, newRole){
+  try{
+    await window.TDH.call('setRole',{publicId,role:newRole});
+    toast('Đã đổi role • người dùng cần đăng nhập lại để nhận claim mới','ok');
+    loadAdminUsers(); loadAdminAudit();
+  }catch(e){toast(e.message||'Không thể đổi role','bad');loadAdminUsers();}
+}
+async function adminBan(publicId, ban){
+  const reason=ban?(prompt('Lý do ban:','Vi phạm quy định')||'Vi phạm quy định'):'';
+  try{
+    await window.TDH.call(ban?'banUser':'unbanUser',{publicId,reason});
+    toast(ban?'Đã ban user':'Đã mở khóa user','ok'); loadAdminUsers(); loadAdminAudit();
+  }catch(e){toast(e.message||'Không thể cập nhật ban','bad');}
+}
+async function adminAddExp(publicId) {
+  const amount = prompt('Nhập số EXP muốn cộng (hoặc số âm để trừ):', '100');
+  if (amount === null) return;
+  const num = parseInt(amount);
+  if (isNaN(num)) { toast('Số không hợp lệ', 'bad'); return; }
+  try {
+    const data=await window.TDH.call('adminAdjustExp',{publicId,amount:num,reason:'Admin điều chỉnh'});
+    if(data.success){ toast(`Đã ${num>0?'cộng':'trừ'} ${Math.abs(num)} EXP`,'ok'); loadAdminUsers(); loadAdminAudit(); }
+  } catch(e){toast(e.message||'Thất bại','bad');}
+}
+async function loadAdminAudit(){
+  const box=document.getElementById('adminAuditList'); if(!box)return;
+  try{
+    const data=await window.TDH.call('adminAuditLogs',{});
+    box.innerHTML=`<div class="card" style="padding:14px"><h3 style="margin-top:0">📜 50 thao tác gần nhất</h3>
+      ${(data.data||[]).map(x=>`<div class="list-row"><div class="list-main"><b>${x.action}</b><div class="q-meta">target: ${x.targetId||'-'} • actor: ${x.actorId||'-'}</div></div><span class="q-meta">${x.createdAt?.seconds?new Date(x.createdAt.seconds*1000).toLocaleString():''}</span></div>`).join('')}
+    </div>`;
+  }catch(e){box.innerHTML='<div class="q-meta">Không tải được audit log.</div>';}
+}
+
+
+// ============ PAGE NAVIGATION ============
+function openPage(type) {
+  if (!currentUser) { toast('Vui lòng đăng nhập', 'bad'); return; }
+  const title = document.getElementById('pageTitle');
+  const body = document.getElementById('pageBody');
+
+  const pages = {
+    profile: () => openUserProfile(currentUser.id),
+    chillbox: () => {
+      title.innerHTML = '<b>🧊 Chill Box</b>';
+      body.innerHTML = `
+        <div class="chill-hero"><h1>🧊 Chill Box</h1></div>
+        <div class="chill-tabs">
+          <button class="active" onclick="loadChillItems()">✨ Tất cả</button>
+        </div>
+        <div id="chillGrid" class="chill-grid"></div>
+      `;
+      document.getElementById('pageModal').classList.remove('hide');
+      loadChillItems();
+    },
+    questions: () => {
+      title.innerHTML = '<b>❓ Tất cả câu hỏi</b>';
+      body.innerHTML = `<div id="allQuestions"></div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+      const qBox = document.getElementById('allQuestions');
+      qBox.innerHTML = questionsData.map(q => `
+        <div class="list-row">
+          <div class="list-main">
+            <div class="list-title" onclick="openQuestion(${q.id})" style="cursor:pointer">${q.title}</div>
+            <div class="list-sub">${q.subject} • ${q.grade || 'Lớp 10'} • ${q.answerCount}/2 trả lời</div>
+          </div>
+          <button class="btn" onclick="openQuestion(${q.id})">Xem</button>
+        </div>
+      `).join('');
+    },
+    ranking: () => {
+      title.innerHTML = '<b>🏆 Bảng xếp hạng</b>';
+      body.innerHTML = `<div id="rankFullList"></div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+      loadFullRankings();
+    },
+    notifications: () => {
+      title.innerHTML = '<b>🔔 Thông báo</b>';
+      body.innerHTML = `<div id="notifList"></div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+      loadNotifications();
+    },
+    messages: () => {
+      title.innerHTML = '<b>💬 Tin nhắn</b>';
+      body.innerHTML = `<div id="msgList"></div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+    },
+    categories: () => {
+      title.innerHTML = '<b>📚 Danh mục</b>';
+      body.innerHTML = `<div class="page-grid">
+        ${['Toán học','Vật lý','Hóa học','Ngữ văn','Tiếng Anh','Tin học'].map(s => `
+          <div class="big-stat"><h3>${s}</h3><button class="btn" onclick="toast('Lọc theo ${s}')">Xem</button></div>
+        `).join('')}
+      </div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+    },
+    badges: () => {
+      title.innerHTML = '<b>🎖 Huy hiệu</b>';
+      body.innerHTML = `<div class="page-grid">
+        ${['👑 Thiên Đạo','🛡️ Mod','🎓 Chuyên gia','🔥 Chiến thần','💎 Phú hộ'].map(b => `
+          <div class="badge-card"><div class="badge-icon">${b.split(' ')[0]}</div><b>${b}</b></div>
+        `).join('')}
+      </div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+    },
+    bookmarks: () => {
+      title.innerHTML = '<b>🔖 Bookmark</b>';
+      body.innerHTML = `<div class="q-meta">Chưa có câu hỏi nào được lưu.</div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+    },
+    quests: () => {
+      title.innerHTML = '<b>🎯 Nhiệm vụ</b>';
+      body.innerHTML = `<div class="quest">Đăng 1 câu hỏi <b>+5 EXP</b></div><div class="quest">Trả lời 3 câu hỏi <b>+15 EXP</b></div>`;
+      document.getElementById('pageModal').classList.remove('hide');
+    }
+  };
+
+  if (pages[type]) pages[type]();
+}
+
+async function loadFullRankings() {
+  try {
+    const res = await fetch(`${API_URL}/rankings`);
+    const data = await res.json();
+    if (!data.success) return;
+    const list = document.getElementById('rankFullList');
+    list.innerHTML = data.data.map((u, i) => `
+      <div class="list-row">
+        <b style="width:40px">#${i + 1}</b>
+        <div class="mini-avatar" onclick="openUserProfile(${u.id})">${u.avatar || '👤'}</div>
+        <div class="list-main">
+          <div class="list-title" onclick="openUserProfile(${u.id})" style="cursor:pointer">${u.displayName || u.username}</div>
+          <div class="list-sub">${u.canhGioi}</div>
+        </div>
+        <b>${u.exp.toLocaleString()} EXP</b>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error('Load rankings error:', err);
+  }
+}
+
+async function loadNotifications() {
+  try {
+    const res = await fetch(`${API_URL}/notifications`, {
+      headers: { 'Authorization': `Bearer ${accessToken}` }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+    const list = document.getElementById('notifList');
+    if (!data.data.length) {
+      list.innerHTML = '<div class="q-meta">Không có thông báo</div>';
+      return;
+    }
+    list.innerHTML = data.data.map(n => `
+      <div class="list-row" onclick="window.open('${n.link}', '_self')" style="cursor:pointer">
+        <div class="list-main">
+          <div class="list-title">${n.title}</div>
+          <div class="list-sub">${n.content} • ${new Date(n.createdAt).toLocaleString()}</div>
+        </div>
+        ${n.isRead ? '' : '<span style="color:#3867ff">●</span>'}
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error('Load notifications error:', err);
+  }
+}
+
+// ============ UTILITY ============
+function closePage() {
+  document.getElementById('pageModal').classList.add('hide');
+}
+
+function showHome(el) {
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('home').scrollIntoView({ behavior: 'smooth' });
+}
+
+function toggleDark() {
+  document.body.classList.toggle('theme-dark');
+  localStorage.setItem('dark', document.body.classList.contains('theme-dark'));
+}
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+if (localStorage.getItem('dark') === 'true') document.body.classList.add('theme-dark');
+
+console.log('🔥 Thiên Đạo Hỏi Đáp loaded');
+</script>
+</body>
+</html>
